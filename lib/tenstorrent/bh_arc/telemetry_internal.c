@@ -10,11 +10,16 @@
 #include "regulator.h"
 
 #include <zephyr/kernel.h>
+#include <zephyr/logging/log.h>
+#include <zephyr/sys/atomic.h>
 #include <zephyr/drivers/sensor.h>
 #include <zephyr/drivers/sensor/tenstorrent/pvt_tt_bh.h>
 
+LOG_MODULE_REGISTER(telemetry_internal, CONFIG_TT_APP_LOG_LEVEL);
+
 static int64_t last_update_time;
 static TelemetryInternalData internal_data;
+static atomic_t rail_power_enabled;
 
 static const struct device *const pvt = DEVICE_DT_GET(DT_NODELABEL(pvt));
 
@@ -23,6 +28,13 @@ SENSOR_DT_READ_IODEV(ts_avg_iodev, DT_NODELABEL(pvt), {SENSOR_CHAN_PVT_TT_BH_TS_
 RTIO_DEFINE(ts_avg_ctx, 1, 1);
 
 static uint8_t ts_avg_buf[sizeof(struct pvt_tt_bh_rtio_data)];
+
+uint8_t TelemetrySetRailPowerEnabled(bool enabled)
+{
+       LOG_INF("rail power telemetry %s", enabled ? "enabled" : "disabled");
+       atomic_set(&rail_power_enabled, enabled);
+       return 0;
+}
 
 /**
  * @brief Read telemetry values that are shared by multiple components
@@ -55,7 +67,8 @@ void ReadTelemetryInternal(int64_t max_staleness, TelemetryInternalData *data)
 		/* Two rotations, one rail read from each per update. The GDDR IO rails alternate so
 		 * each is refreshed every other update. The other rails take turns, with VCOREM
 		 * taking two turns: its current, then its voltage. A read that fails, e.g. because
-		 * the rail is not fitted on this board, keeps the last value.
+		 * the rail is not fitted on this board, keeps the last value. The second rotation
+		 * runs only while the host enables it with TT_SUB_MSG_SET_RAIL_POWER_TELEM_ENABLED.
 		 */
 		static unsigned int next_io;
 		static unsigned int next_other;
@@ -76,21 +89,33 @@ void ReadTelemetryInternal(int64_t max_staleness, TelemetryInternalData *data)
 		}
 		next_io ^= 1;
 
-		if (next_other < 2) {
-			if (next_other == 0) {
-				(void)GetVcoremCurrent(&vcorem_current);
+		if (atomic_get(&rail_power_enabled)) {
+			if (next_other < 2) {
+				if (next_other == 0) {
+					(void)GetVcoremCurrent(&vcorem_current);
+				} else {
+					(void)GetVcoremVoltage(&vcorem_voltage);
+				}
+				internal_data.rail_power[POWER_RAIL_VCOREM] =
+					vcorem_current * vcorem_voltage;
 			} else {
-				(void)GetVcoremVoltage(&vcorem_voltage);
+				rail = POWER_RAIL_SERDES_VDDL + (next_other - 2);
+				if (GetRailPower(rail, &value) == 0) {
+					internal_data.rail_power[rail] = value;
+				}
 			}
-			internal_data.rail_power[POWER_RAIL_VCOREM] =
-				vcorem_current * vcorem_voltage;
+			next_other = (next_other + 1) % other_slots;
 		} else {
-			rail = POWER_RAIL_SERDES_VDDL + (next_other - 2);
-			if (GetRailPower(rail, &value) == 0) {
-				internal_data.rail_power[rail] = value;
+			/* Clear the rails so that the tags do not show stale values. Restart the
+			 * rotation so that the next enable starts with a fresh VCOREM reading.
+			 */
+			for (rail = POWER_RAIL_VCOREM; rail < POWER_RAIL_COUNT; rail++) {
+				internal_data.rail_power[rail] = 0.0f;
 			}
+			vcorem_current = 0.0f;
+			vcorem_voltage = 0.0f;
+			next_other = 0;
 		}
-		next_other = (next_other + 1) % other_slots;
 
 		(void)get_gddr_temps(&internal_data.gddr_temps);
 #endif

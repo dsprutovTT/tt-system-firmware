@@ -902,6 +902,11 @@ struct char_telemetry_interval_submsg {
 	uint32_t interval_ms;
 };
 
+struct char_rail_power_telem_enabled_submsg {
+	/** @brief 0 to disable, 1 to enable */
+	uint32_t enabled;
+};
+
 /** @brief Union of all possible characterization submessage payloads */
 union characterisation_submsg_data {
 	/** @brief Set host-requested minimum frequency floor */
@@ -915,6 +920,8 @@ union characterisation_submsg_data {
 	/** @brief Set the periodic telemetry update interval */
 	struct char_telemetry_interval_submsg telemetry_interval;
 	/* add to this union to define more sub-message payloads */
+	/** @brief Enable/disable rail power telemetry */
+	struct char_rail_power_telem_enabled_submsg rail_power_telem_enabled;
 	/** @brief Generic fallback for raw access */
 	uint8_t raw_data[4];
 };

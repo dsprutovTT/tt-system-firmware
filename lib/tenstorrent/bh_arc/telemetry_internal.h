@@ -10,6 +10,7 @@
 
 #include "gddr.h"
 #include "regulator.h"
+#include <stdbool.h>
 
 typedef struct {
 	float vcore_voltage;          /* mV */
@@ -19,6 +20,8 @@ typedef struct {
 	struct gddr_temps gddr_temps; /* per-instance GDDR die temps + max across all dies, degC */
 	float rail_power[POWER_RAIL_COUNT]; /* W, indexed by enum power_rail */
 } TelemetryInternalData;
+
+uint8_t TelemetrySetRailPowerEnabled(bool enabled);
 
 void ReadTelemetryInternal(int64_t max_staleness, TelemetryInternalData *data);
 

@@ -11,6 +11,7 @@
 #include "throttler.h"
 #include "voltage.h"
 #include "vf_curve.h"
+#include "telemetry_internal.h"
 
 #include <stdlib.h>
 
@@ -541,6 +542,10 @@ static uint8_t characterisation_handler(const union request *request, struct res
 	case TT_SUB_MSG_SET_GDDR_THERM_TRIP_ENABLED:
 		return CatSetGddrThermTripEnabled(
 			request->characterisation_msg.submsg_data.gddr_therm_trip_enabled.enabled);
+	
+	case TT_SUB_MSG_SET_RAIL_POWER_TELEM_ENABLED:
+        return TelemetrySetRailPowerEnabled(
+            request->characterisation_msg.submsg_data.rail_power_telem_enabled.enabled);
 
 #ifdef CONFIG_BH_FWTABLE
 	case TT_SUB_MSG_SET_TELEMETRY_UPDATE_INTERVAL:
