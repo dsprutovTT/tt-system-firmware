@@ -576,36 +576,61 @@ typedef union {
 #define TAG_GDDR_MRISC_TRANSLATED_ROW 87
 
 /**
- * @name Reserved regulator rail power tags
+ * @brief VCOREM rail power in milliwatts.
  *
- * Tags 88-94 are reserved for per-rail regulator output power in milliwatts. This firmware
- * does not report them: they are not listed in the tag table and their telemetry slots stay 0.
- * The numbers are kept so they are not reused for anything else.
- * @{
+ * Derived as READ_IOUT x READ_VOUT from the MAX20816 regulator. READ_POUT is not used
+ * because it reads about twice IOUT x VOUT on this rail.
  */
-
-/** @brief Reserved: VCOREM rail power in milliwatts. Not reported. */
 #define TAG_VCOREM_POWER 88
 
-/** @brief Reserved: SERDES VDDL rail power in milliwatts. Not reported. */
+/**
+ * @brief SERDES VDDL rail power in milliwatts.
+ *
+ * Derived from the regulator's output current and the nominal 0.75 V rail voltage.
+ * 0 if the rail is not monitored on this board.
+ */
 #define TAG_SERDES_VDDL_POWER 89
 
-/** @brief Reserved: SERDES VDD rail power in milliwatts. Not reported. */
+/**
+ * @brief SERDES VDD rail power in milliwatts.
+ *
+ * Derived from the regulator's output current and the nominal 0.75 V rail voltage.
+ * 0 if the rail is not monitored on this board, e.g. the p300 left ASIC, which shares the
+ * right ASIC's regulator.
+ */
 #define TAG_SERDES_VDD_POWER 90
 
-/** @brief Reserved: SERDES VDDH rail power in milliwatts. Not reported. */
+/**
+ * @brief SERDES VDDH rail power in milliwatts.
+ *
+ * Derived from the regulator's output current and the nominal 1.2 V rail voltage.
+ * 0 if the rail is not monitored on this board.
+ */
 #define TAG_SERDES_VDDH_POWER 91
 
-/** @brief Reserved: GDDR VDDR rail power in milliwatts. Not reported. */
+/**
+ * @brief GDDR VDDR rail power in milliwatts.
+ *
+ * Derived from the regulator's output current and the nominal 0.85 V rail voltage.
+ * 0 if the rail is not monitored on this board.
+ */
 #define TAG_GDDR_VDDR_POWER 92
 
-/** @brief Reserved: GDDR east VDDA rail power in milliwatts. Not reported. */
+/**
+ * @brief GDDR east VDDA rail power in milliwatts.
+ *
+ * Derived from the regulator's output current and the nominal 0.85 V rail voltage.
+ * 0 if the rail is not monitored on this board.
+ */
 #define TAG_GDDR_VDDA_EAST_POWER 93
 
-/** @brief Reserved: GDDR west VDDA rail power in milliwatts. Not reported. */
+/**
+ * @brief GDDR west VDDA rail power in milliwatts.
+ *
+ * Derived from the regulator's output current and the nominal 0.85 V rail voltage.
+ * 0 if the rail is not monitored on this board.
+ */
 #define TAG_GDDR_VDDA_WEST_POWER 94
-
-/** @} */
 
 /** @brief Tensix columns harvested by efuse.
  *
