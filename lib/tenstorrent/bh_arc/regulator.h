@@ -61,6 +61,4 @@ float GetVcoreCurrent(void);
 float GetVcorePower(void);
 void SwitchVoutControl(enum VoltageCmdSource source);
 uint32_t GetRailPower(enum power_rail rail, float *power); /* W, not VCOREM, I2C error */
-uint32_t GetVcoremCurrent(float *current);                 /* A, returns I2C error */
-uint32_t GetVcoremVoltage(float *voltage);                 /* V, returns I2C error */
 #endif

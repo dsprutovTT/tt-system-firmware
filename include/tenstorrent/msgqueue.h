@@ -913,6 +913,14 @@ struct char_est_board_power_limit_submsg {
 	uint32_t power_limit;
 };
 
+/** @brief Submessage for enabling the SERDES and GDDR VDDR/VDDA rail power telemetry
+ * @details While disabled, the firmware does not read these rails and their tags read 0.
+ */
+struct char_rail_power_telem_enabled_submsg {
+	/** @brief 0 to disable, 1 to enable */
+	uint32_t enabled;
+};
+
 /** @brief Union of all possible characterization submessage payloads */
 union characterisation_submsg_data {
 	/** @brief Set host-requested minimum frequency floor */
@@ -927,6 +935,8 @@ union characterisation_submsg_data {
 	struct char_telemetry_interval_submsg telemetry_interval;
 	/** @brief Set the estimated board power throttler limit */
 	struct char_est_board_power_limit_submsg est_board_power_limit;
+	/** @brief Enable/disable the extra rail power telemetry */
+	struct char_rail_power_telem_enabled_submsg rail_power_telem_enabled;
 	/* add to this union to define more sub-message payloads */
 	/** @brief Generic fallback for raw access */
 	uint8_t raw_data[4];

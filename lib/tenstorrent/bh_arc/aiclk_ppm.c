@@ -8,6 +8,7 @@
 #include "cat.h"
 #include "dvfs.h"
 #include "telemetry.h"
+#include "telemetry_internal.h"
 #include "throttler.h"
 #include "voltage.h"
 #include "vf_curve.h"
@@ -551,6 +552,10 @@ static uint8_t characterisation_handler(const union request *request, struct res
 	case TT_SUB_MSG_SET_EST_BOARD_POWER_LIMIT:
 		return ThrottlerSetEstBoardPowerLimit(request->characterisation_msg.submsg_data
 							      .est_board_power_limit.power_limit);
+
+	case TT_SUB_MSG_SET_RAIL_POWER_TELEM_ENABLED:
+		return TelemetrySetRailPowerEnabled(
+			request->characterisation_msg.submsg_data.rail_power_telem_enabled.enabled);
 
 	default:
 		LOG_WRN("Unknown characterization submessage ID: 0x%02x",

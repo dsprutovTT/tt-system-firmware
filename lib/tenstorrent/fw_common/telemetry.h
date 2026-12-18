@@ -578,8 +578,8 @@ typedef union {
 /**
  * @brief VCOREM rail power in milliwatts.
  *
- * Derived as READ_IOUT x READ_VOUT from the MAX20816 regulator. READ_POUT is not used
- * because it reads about twice IOUT x VOUT on this rail.
+ * Derived from the AVS output current and the nominal 0.85 V rail voltage. This is the
+ * VCOREM term of @ref TAG_EST_BOARD_POWER.
  */
 #define TAG_VCOREM_POWER 88
 
@@ -588,6 +588,7 @@ typedef union {
  *
  * Derived from the regulator's output current and the nominal 0.75 V rail voltage.
  * 0 if the rail is not monitored on this board.
+ * 0 while the host has not enabled it with TT_SUB_MSG_SET_RAIL_POWER_TELEM_ENABLED.
  */
 #define TAG_SERDES_VDDL_POWER 89
 
@@ -597,6 +598,7 @@ typedef union {
  * Derived from the regulator's output current and the nominal 0.75 V rail voltage.
  * 0 if the rail is not monitored on this board, e.g. the p300 left ASIC, which shares the
  * right ASIC's regulator.
+ * 0 while the host has not enabled it with TT_SUB_MSG_SET_RAIL_POWER_TELEM_ENABLED.
  */
 #define TAG_SERDES_VDD_POWER 90
 
@@ -605,6 +607,7 @@ typedef union {
  *
  * Derived from the regulator's output current and the nominal 1.2 V rail voltage.
  * 0 if the rail is not monitored on this board.
+ * 0 while the host has not enabled it with TT_SUB_MSG_SET_RAIL_POWER_TELEM_ENABLED.
  */
 #define TAG_SERDES_VDDH_POWER 91
 
@@ -613,6 +616,7 @@ typedef union {
  *
  * Derived from the regulator's output current and the nominal 0.85 V rail voltage.
  * 0 if the rail is not monitored on this board.
+ * 0 while the host has not enabled it with TT_SUB_MSG_SET_RAIL_POWER_TELEM_ENABLED.
  */
 #define TAG_GDDR_VDDR_POWER 92
 
@@ -621,6 +625,7 @@ typedef union {
  *
  * Derived from the regulator's output current and the nominal 0.85 V rail voltage.
  * 0 if the rail is not monitored on this board.
+ * 0 while the host has not enabled it with TT_SUB_MSG_SET_RAIL_POWER_TELEM_ENABLED.
  */
 #define TAG_GDDR_VDDA_EAST_POWER 93
 
@@ -629,6 +634,7 @@ typedef union {
  *
  * Derived from the regulator's output current and the nominal 0.85 V rail voltage.
  * 0 if the rail is not monitored on this board.
+ * 0 while the host has not enabled it with TT_SUB_MSG_SET_RAIL_POWER_TELEM_ENABLED.
  */
 #define TAG_GDDR_VDDA_WEST_POWER 94
 

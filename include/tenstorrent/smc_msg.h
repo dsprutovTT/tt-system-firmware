@@ -192,6 +192,8 @@ enum char_submsg_ids {
 	TT_SUB_MSG_SET_TELEMETRY_UPDATE_INTERVAL = 0x5,
 	/** @brief Set estimated board power throttler limit */
 	TT_SUB_MSG_SET_EST_BOARD_POWER_LIMIT = 0x6,
+	/** @brief Enable or disable the extra rail power telemetry */
+	TT_SUB_MSG_SET_RAIL_POWER_TELEM_ENABLED = 0x7,
 };
 
 /** @brief Enumeration of test submessage IDs */

@@ -108,7 +108,7 @@ struct rail_monitor {
 	float voltage;
 };
 
-/* VCOREM is not listed: read it with GetVcoremCurrent() and GetVcoremVoltage() */
+/* VCOREM is not listed: ReadTelemetryInternal() reads it over AVS */
 static const struct rail_monitor rail_monitors[POWER_RAIL_COUNT] = {
 	[POWER_RAIL_GDDR_IO_WEST] = {GDDRIO_WEST_ADDR, ConvertGddrIoCurrentToFloat, 1.35f},
 	[POWER_RAIL_GDDR_IO_EAST] = {GDDRIO_EAST_ADDR, ConvertGddrIoCurrentToFloat, 1.35f},
@@ -129,45 +129,6 @@ float GetVcoreCurrent(void)
 	I2CReadBytes(PMBUS_MST_ID, READ_IOUT, PMBUS_CMD_BYTE_SIZE, (uint8_t *)&iout,
 		     READ_IOUT_DATA_BYTE_SIZE, PMBUS_FLIP_BYTES);
 	return ConvertLinear11ToFloat(iout);
-}
-
-/* Reads the VCOREM output current in A. Returns 0 on success or the I2C error, in which case
- * *current is not written.
- */
-uint32_t GetVcoremCurrent(float *current)
-{
-	uint16_t iout;
-	uint32_t err;
-
-	I2CInit(I2CMst, P0V8_VCOREM_ADDR, I2CFastMode, PMBUS_MST_ID);
-	err = I2CReadBytes(PMBUS_MST_ID, READ_IOUT, PMBUS_CMD_BYTE_SIZE, (uint8_t *)&iout,
-			   READ_IOUT_DATA_BYTE_SIZE, PMBUS_FLIP_BYTES);
-	if (err) {
-		return err;
-	}
-
-	*current = MAX(ConvertLinear11ToFloat(iout), 0.0f);
-	return 0;
-}
-
-/* Reads the VCOREM output voltage in V. Returns 0 on success or the I2C error, in which case
- * *voltage is not written.
- */
-uint32_t GetVcoremVoltage(float *voltage)
-{
-	uint16_t vout;
-	uint32_t err;
-
-	I2CInit(I2CMst, P0V8_VCOREM_ADDR, I2CFastMode, PMBUS_MST_ID);
-	err = I2CReadBytes(PMBUS_MST_ID, READ_VOUT, PMBUS_CMD_BYTE_SIZE, (uint8_t *)&vout,
-			   READ_VOUT_DATA_BYTE_SIZE, PMBUS_FLIP_BYTES);
-	if (err) {
-		return err;
-	}
-
-	/* MAX20816 READ_VOUT is 0.5 mV per LSB, see i2c_get_max20816() */
-	*voltage = vout * 0.5f * 0.001f;
-	return 0;
 }
 
 /* Reads the output power in W of a monitored rail other than VCOREM. Returns 0 on success or

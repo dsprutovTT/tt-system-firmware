@@ -23,6 +23,8 @@ typedef struct {
 	float rail_power[POWER_RAIL_COUNT]; /* W, indexed by enum power_rail */
 } TelemetryInternalData;
 
+uint8_t TelemetrySetRailPowerEnabled(uint32_t enabled);
+
 void ReadTelemetryInternal(int64_t max_staleness, TelemetryInternalData *data);
 
 #endif
